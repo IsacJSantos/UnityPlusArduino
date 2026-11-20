@@ -21,6 +21,8 @@ namespace SerialCommunication
         public static SerialCommunicationController Instance;
 
         public static Action<string> OnDataReceived;
+        public static Action OnPortOpened;
+        public static Action OnPortClosed;
 
         private void Awake()
         {
@@ -54,15 +56,14 @@ namespace SerialCommunication
                 Parity = config.Parity,
                 DataBits = config.DataBits,
                 StopBits = config.StopBits,
-                Handshake = config.Handshake
+                Handshake = config.Handshake,
             };
-
-            _cts = new CancellationTokenSource();
-            _readThread = new Thread(() => ReadSerialData(_cts.Token));
 
             try
             {
                 _serialPort.Open();
+                _cts = new CancellationTokenSource();
+                _readThread = new Thread(() => ReadSerialData(_cts.Token));
             }
             catch (Exception e)
             {
@@ -73,6 +74,7 @@ namespace SerialCommunication
             {
                 Debug.Log($"Serial port {config.PortName} opened successfully.");
                 _readThread.Start();
+                OnPortOpened?.Invoke();
             }
         }
 
@@ -85,6 +87,7 @@ namespace SerialCommunication
             }
 
             ClosePortAndCancelReadThread();
+            OnPortClosed?.Invoke();
         }
 
         private void OnDestroy()
@@ -97,6 +100,7 @@ namespace SerialCommunication
             if (_dataReceived)
             {
                 _dataReceived = false;
+                OnDataReceived?.Invoke(_receivedData);
                 Debug.Log($"Arduino: {_receivedData}");
             }
         }
@@ -142,6 +146,9 @@ namespace SerialCommunication
 
         private void ClosePortAndCancelReadThread()
         {
+            if (_serialPort != null && _serialPort.IsOpen)
+                _serialPort.Close();
+
             if (_cts != null)
                 _cts.Cancel();
 
@@ -152,8 +159,6 @@ namespace SerialCommunication
 
             if (_cts != null)
                 _cts.Dispose();
-
-            _serialPort.Close();
         }
     }
 

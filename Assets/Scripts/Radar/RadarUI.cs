@@ -1,3 +1,4 @@
+using SerialCommunication;
 using TMPro;
 using UnityEngine;
 
@@ -13,5 +14,6 @@ public class RadarUI : MonoBehaviour
     {
         _radarIsOn = !_radarIsOn;
         _turnOnOffText.text = _radarIsOn ? OFF_TEXT : ON_TEXT;
+        SerialCommunicationController.Instance.WriteMessage($"toggleRadar:{_radarIsOn}");
     }
 }

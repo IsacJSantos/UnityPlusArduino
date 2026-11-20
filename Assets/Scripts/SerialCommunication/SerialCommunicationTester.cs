@@ -5,6 +5,7 @@ namespace SerialCommunication
     public class SerialCommunicationTester : MonoBehaviour
     {
         public bool btn_OpenPort = false;
+        public bool btn_ClosePort = false;
         [Space]
         public string messageToSend;
         public bool sendMessage = false;
@@ -16,7 +17,11 @@ namespace SerialCommunication
                 btn_OpenPort = false;
                 SerialCommunicationController.Instance.OpenPort();
             }
-
+            if (btn_ClosePort == true)
+            {
+                btn_ClosePort = false;
+                SerialCommunicationController.Instance.ClosePort();
+            }
             if (sendMessage)
             {
                 sendMessage = false;
