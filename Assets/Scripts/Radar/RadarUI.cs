@@ -16,4 +16,9 @@ public class RadarUI : MonoBehaviour
         _turnOnOffText.text = _radarIsOn ? OFF_TEXT : ON_TEXT;
         SerialCommunicationController.Instance.WriteMessage($"toggleRadar:{_radarIsOn}");
     }
+
+    public void OnValueChange_RadarSpeed(float value)
+    {
+        SerialCommunicationController.Instance.WriteMessage($"radarSpeed:{value}");
+    }
 }

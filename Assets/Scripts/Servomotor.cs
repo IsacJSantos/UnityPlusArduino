@@ -33,9 +33,6 @@ public class Servomotor : MonoBehaviour
         if (commandLine.Length < 2)
             return;
 
-        Debug.Log($"HandleDataReceived({data})");
-
-
         command = commandLine[0];
         value = commandLine[1];
         if (command == "servoR")
